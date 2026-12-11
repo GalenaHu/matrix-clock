@@ -1,14 +1,16 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import type { ClockStatus } from '../../timeline';
-import { useClock, useReducedMotion } from '../../useClock';
+import { useClock } from '../../useClock';
+import { useContainerSize } from '../../useContainerSize';
 import Layout from './Layout';
 import getPinByTime, { getPinByRandom } from './shape';
 import SingleClock from '../SingleClock';
 import styles from './style.module.scss';
 
 export interface MatrixClockProps {
-  width: number;
-  height: number;
+  /** Omit to fill the parent, which must have a defined height. */
+  width?: number;
+  height?: number;
   direction?: 'horizontal' | 'vertical';
   darkMode?: boolean;
   /** Seconds per phase, clamped to 0–20; three phases fit in a minute. */
@@ -18,18 +20,17 @@ export interface MatrixClockProps {
   randomSpread?: number;
   animate?: boolean;
   animateShadows?: boolean;
-  showMotionControl?: boolean;
   onStatusChanging?: (status: ClockStatus) => void;
 }
 
 export default function MatrixClock({
-  width, height, direction = 'vertical', darkMode = false, duration = 3,
+  width, height, direction, darkMode = false, duration = 3,
   lightingAngle = 0, randomSpread = 0, animate = true, animateShadows = false,
-  showMotionControl = true, onStatusChanging,
+  onStatusChanging,
 }: MatrixClockProps) {
-  const [paused, setPaused] = useState(false);
-  const reduced = useReducedMotion();
-  const frame = useClock(duration, animate && !paused && !reduced, onStatusChanging);
+  const container = useContainerSize(width, height);
+  const resolvedDirection = direction ?? (container.width > container.height ? 'horizontal' : 'vertical');
+  const frame = useClock(duration, animate, onStatusChanging);
   const time = frame ? new Date(frame.now) : null;
   const label = time?.toLocaleTimeString('zh-CN', {
     hour: '2-digit', minute: '2-digit', hour12: false,
@@ -42,13 +43,11 @@ export default function MatrixClock({
     return <SingleClock key={key} {...angles} diameter={diameter} darkMode={darkMode}
       lightingAngle={lightingAngle} duration={frame?.transitionSeconds ?? 0} animateShadows={animateShadows} />;
   }, [frame, randomSpread, darkMode, lightingAngle, animateShadows]);
-  return <div className={styles.clock} style={{ width, height }}>
+  return <div ref={container.ref} className={styles.clock}
+    style={{ width: width ?? '100%', height: height ?? '100%' }}>
     <time className={styles.accessibleTime} dateTime={time?.toISOString()}>{label}</time>
     <div aria-hidden="true">
-      <Layout direction={direction} width={width} height={height} renderItem={renderItem} />
+      <Layout direction={resolvedDirection} width={container.width} height={container.height} renderItem={renderItem} />
     </div>
-    {showMotionControl && animate && !reduced && <button type="button"
-      className={`${styles.motionControl}${darkMode ? ` ${styles.dark}` : ''}`}
-      onClick={() => setPaused(value => !value)}>{paused ? '开启动画' : '暂停动画'}</button>}
   </div>;
 }

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "storybook dev -p 6006",
+    "dev": "vite --host 127.0.0.1 --port 6006",
     "build": "tsc -b && vite build && tsc -p tsconfig.build.json",
     "lint": "eslint .",
     "preview": "vite preview",
@@ -11,7 +11,8 @@
     "build-storybook": "storybook build",
     "test": "vitest run",
     "typecheck": "tsc -b",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "test:layout": "node tests/layout.mjs"
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^3",

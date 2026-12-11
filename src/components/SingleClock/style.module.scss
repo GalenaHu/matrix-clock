@@ -6,7 +6,3 @@
     position: absolute;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .single-clock .minute, .single-clock .hour { transition: none !important; }
-}

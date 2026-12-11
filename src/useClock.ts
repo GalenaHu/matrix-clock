@@ -1,18 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { startClockTimeline, type ClockFrame, type ClockStatus } from './timeline';
 
-export function useReducedMotion() {
-  const [reduced, setReduced] = useState(true);
-  useEffect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReduced(query.matches);
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-  return reduced;
-}
-
 export function useClock(duration: number, animate: boolean, onStatusChanging?: (status: ClockStatus) => void) {
   const [frame, setFrame] = useState<ClockFrame | null>(null);
   const statusCallback = useRef(onStatusChanging);

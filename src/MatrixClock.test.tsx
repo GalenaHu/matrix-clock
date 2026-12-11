@@ -1,5 +1,5 @@
 import { StrictMode } from 'react';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import MatrixClock from './components/MatrixClock';
 
@@ -90,23 +90,20 @@ describe('MatrixClock lifecycle and wall time', () => {
     expect(onStatusChanging.mock.calls.map(([value]) => value)).toEqual(['done', 'changing', 'done']);
   });
 
-  it('supports live reduced-motion changes while continuing to tell time', () => {
+  it('keeps normal animation when the system requests reduced motion and renders no pause control', () => {
+    reduced = true;
     const status = vi.fn();
     render(<MatrixClock width={800} height={600} onStatusChanging={status} />);
-    act(() => { reduced = true; mediaEvents.dispatchEvent(new Event('change')); });
     expect(screen.queryByRole('button')).toBeNull();
-    status.mockClear();
-    act(() => vi.advanceTimersByTime(61_000));
-    expect(displayedTime()).toBe('12:35');
-    expect(status).not.toHaveBeenCalledWith('changing');
+    act(() => vi.advanceTimersByTime(51_000));
+    expect(status).toHaveBeenCalledWith('changing');
+    expect(displayedTime()).toBe('12:34');
   });
 
-  it('allows pausing animation without freezing the clock', () => {
+  it('still updates time when animation is disabled by the host application', () => {
     const status = vi.fn();
-    render(<MatrixClock width={800} height={600} onStatusChanging={status} />);
-    fireEvent.click(screen.getByRole('button', { name: '暂停动画' }));
-    expect(screen.getByRole('button', { name: '开启动画' })).toBeTruthy();
-    status.mockClear();
+    render(<MatrixClock width={800} height={600} animate={false} onStatusChanging={status} />);
+    expect(screen.queryByRole('button')).toBeNull();
     act(() => vi.advanceTimersByTime(61_000));
     expect(displayedTime()).toBe('12:35');
     expect(status).not.toHaveBeenCalledWith('changing');

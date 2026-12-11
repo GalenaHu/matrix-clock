@@ -28,13 +28,17 @@ const getPos = (direction: 'horizontal' | 'vertical', index: number): { part: nu
 
 const Layout = (props: Props) => {
     const {direction = 'vertical', width, height, renderItem} = props;
-    const diameter = Math.max(0, Math.floor(direction === 'vertical'
-        ? Math.min(height / 12, width / 8)
-        : Math.min(width / 16, height / 6)));
+    const columns = direction === 'vertical' ? 8 : 16;
+    const rows = 96 / columns;
+    const diameter = Math.max(0, Math.floor(Math.min(height / rows, width / columns)));
 
     const gridStyle = {
         display: 'grid',
-        gridTemplateColumns: `repeat(${direction === 'vertical' ? 8 : 16}, 1fr)`,
+        gridTemplateColumns: `repeat(${columns}, ${diameter}px)`,
+        gridAutoRows: `${diameter}px`,
+        width: columns * diameter,
+        height: rows * diameter,
+        gap: 0,
     }
 
     const partIndex = [-1, -1, -1, -1]

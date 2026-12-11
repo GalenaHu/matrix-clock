@@ -1,4 +1,10 @@
-.clock { position: relative; }
+.clock {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
 .accessibleTime {
   position: absolute;
   width: 1px;
@@ -9,18 +15,3 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.motionControl {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  padding: 3px 7px;
-  color: #444;
-  background: #fff;
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  &:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-}
-.dark { background: #252525; color: #eee; }
