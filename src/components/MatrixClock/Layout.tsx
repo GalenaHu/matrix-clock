@@ -1,15 +1,22 @@
 import type { JSX } from 'react'
 
+export interface ClockPosition {
+    part: number;
+    x: number;
+    y: number;
+    ring: number;
+    partIndex: number;
+    row: number;
+    column: number;
+    rows: number;
+    columns: number;
+}
+
 interface Props {
     direction?: 'horizontal' | 'vertical'
     width: number
     height: number
-    renderItem: (pos: {
-        part: number,
-        x: number,
-        y: number,
-        partIndex: number
-    }, diameter: number, key: string) => JSX.Element
+    renderItem: (pos: ClockPosition, diameter: number, key: string, maxRing: number) => JSX.Element
 }
 
 const getPos = (direction: 'horizontal' | 'vertical', index: number): { part: number, x: number, y: number } => {
@@ -30,6 +37,7 @@ const Layout = (props: Props) => {
     const {direction = 'vertical', width, height, renderItem} = props;
     const columns = direction === 'vertical' ? 8 : 16;
     const rows = 96 / columns;
+    const maxRing = Math.floor(Math.hypot((columns - 1) / 2, (rows - 1) / 2));
     const diameter = Math.max(0, Math.floor(Math.min(height / rows, width / columns)));
 
     const gridStyle = {
@@ -46,8 +54,16 @@ const Layout = (props: Props) => {
     return <div style={gridStyle}>
         {Array.from({length: 96}, (_, index) => {
             const pos = getPos(direction, index)
+            // Use actual face centers; the shape coordinates deliberately skip zero.
+            const ring = Math.floor(Math.hypot(
+                index % columns - (columns - 1) / 2,
+                Math.floor(index / columns) - (rows - 1) / 2,
+            ));
             partIndex[pos.part - 1] += 1;
-            return renderItem({...pos, partIndex: partIndex[pos.part - 1]}, diameter, `${pos.x}${pos.y}${index}`)
+            return renderItem({
+                ...pos, ring, partIndex: partIndex[pos.part - 1],
+                row: Math.floor(index / columns), column: index % columns, rows, columns,
+            }, diameter, `${pos.x}${pos.y}${index}`, maxRing)
         })}
     </div>
 }

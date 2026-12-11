@@ -45,6 +45,17 @@ For a full-screen responsive clock, omit dimensions inside a full-height parent:
 
 Three animation phases finish at the next minute. Late mounting and restoring a hidden page show the real current minute immediately. The component follows the device's local time zone and resynchronizes after clock changes.
 
+Each of the first two phases independently chooses one of four equally likely transitions:
+
+- Radial straight hands: opposite hands form lines spreading outward from the four central faces.
+- Radial symmetric hands: the hands spread symmetrically around each face's radial direction.
+- Edge alignment: a random top, right, bottom, or left edge starts a wave by row or column.
+- Diagonal alignment: a random corner starts a wave along successive diagonals.
+
+Successive rings, rows, columns, or diagonals start 100 ms apart. In either alignment mode, each delayed face uses its entire movement duration to align both hands clockwise into one shared random straight line with `ease-in-out`. The hands stop at that line without an additional rotation. Clockwise alignment can take a longer route to avoid reversing. The angle and origin stay fixed throughout that phase. Radial patterns retain their position-based angles and `randomSpread` behavior.
+
+All faces share a shorter movement duration so the last batch finishes just before the original phase boundary, allowing up to 32 ms for browser frame timing. Very short or delayed phases compress the stagger to leave time for movement. Matrix hands use native Web Animations on one shared document-timeline epoch, animating CSS transforms without individual timers. The final phase forms the new time synchronously, with no stagger or extra full turns. Standalone `SingleClock` instances retain CSS transitions by default.
+
 The clock is centered on both axes inside its available area, with identical horizontal and vertical spacing. Without an explicit direction, it chooses the horizontal layout for a wide area and the vertical layout otherwise. It has no pause button or automatic reduced-motion override. A semantic `<time>` supplies readable time to assistive technology; decorative faces are hidden from screen readers.
 
 For the home screen's existing appearance:
@@ -72,3 +83,5 @@ npm run storybook # component explorer
 `matrix-clock` owns the only clock implementation. Applications consume a published version rather than copying source. To release, bump the package version, run the checks, run `npm pack --dry-run`, and publish with `npm publish --access public`. After publishing, update the applications with `npm install matrix-clock@<version> --save-exact`.
 
 Browser layout regression checks: start `npm run dev`, install a Playwright browser (`npx playwright install chromium`), then run `npm run test:layout`. To use installed Chrome, run `PLAYWRIGHT_CHANNEL=chrome npm run test:layout`.
+
+With the same preview server, run `npm run test:motion` (or `PLAYWRIGHT_CHANNEL=chrome npm run test:motion`) to verify the native clockwise alignment, 100 ms batches, shared straight-line endpoints, cleanup, and minute boundaries in both layouts.

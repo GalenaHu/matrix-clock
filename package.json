@@ -1,6 +1,6 @@
 {
   "name": "matrix-clock",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 6006",
@@ -12,7 +12,8 @@
     "test": "vitest run",
     "typecheck": "tsc -b",
     "prepack": "npm run build",
-    "test:layout": "node tests/layout.mjs"
+    "test:layout": "node tests/layout.mjs",
+    "test:motion": "node tests/motion.mjs"
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^3",

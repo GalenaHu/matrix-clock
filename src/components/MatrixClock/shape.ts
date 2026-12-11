@@ -126,7 +126,7 @@ const getPinByTime = (time?: Date, pos?: { part: number, x: number, y: number, p
 
 }
 
-const getPinByRandom = (random: number, pos?: { part: number, x: number, y: number, partIndex: number }, spread: number = 0): {
+const getPinByRandom = (random: number, pos?: { part: number, x: number, y: number, partIndex: number }, spread: number = 0, flat?: boolean): {
     min: number,
     hour: number
 } => {
@@ -142,7 +142,7 @@ const getPinByRandom = (random: number, pos?: { part: number, x: number, y: numb
                 : (Math.atan(x / y) * 180) / Math.PI - 180;
     const range = [0, 10, 22.5, 30, 45, 60, 90, 120, 150]
     const r = Math.floor(random * range.length)
-    const isFlat = Math.floor(random * 10) % 2
+    const isFlat = flat === undefined ? Math.floor(random * 10) % 2 : Number(flat)
     const offset = range[r] + Math.floor(Math.hypot(x, y)) * spread
     const min = angle + offset
     const hour = angle + (isFlat ? 1 : -1) * offset + isFlat * 180
